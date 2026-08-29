@@ -6,13 +6,12 @@ export type Anime = {
   images: {
     jpg: {
       image_url: string;
+      large_image_url?: string;
     };
   };
 };
 
-function removeDuplicates(
-  anime: Anime[]
-): Anime[] {
+function removeDuplicates(anime: Anime[]): Anime[] {
   return anime.filter(
     (item, index, self) =>
       index ===
@@ -22,9 +21,7 @@ function removeDuplicates(
   );
 }
 
-function filterSafeAnime(
-  anime: Anime[]
-): Anime[] {
+function filterSafeAnime(anime: Anime[]): Anime[] {
   return anime.filter(
     (item) =>
       item.rating !== "Rx - Hentai" &&
@@ -33,15 +30,38 @@ function filterSafeAnime(
 }
 
 export async function getTopAnime(): Promise<Anime[]> {
-  const response = await fetch(
-    "https://api.jikan.moe/v4/top/anime"
-  );
+  try {
+    const response = await fetch(
+      "https://api.jikan.moe/v4/top/anime",
+      {
+        next: {
+          revalidate: 3600,
+        },
+      }
+    );
 
-  const data = await response.json();
+    if (!response.ok) {
+      console.error(
+        `Jikan API error: ${response.status}`
+      );
 
-  return filterSafeAnime(
-    removeDuplicates(data.data)
-  );
+      return [];
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.data)) {
+      return [];
+    }
+
+    return filterSafeAnime(
+      removeDuplicates(data.data)
+    );
+  } catch (error) {
+    console.error("Failed to fetch top anime:", error);
+
+    return [];
+  }
 }
 
 export async function getTrendingAnime(): Promise<Anime[]> {
@@ -49,7 +69,17 @@ export async function getTrendingAnime(): Promise<Anime[]> {
     "https://api.jikan.moe/v4/seasons/now"
   );
 
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch trending anime: ${response.status}`
+    );
+  }
+
   const data = await response.json();
+
+  if (!Array.isArray(data.data)) {
+    throw new Error("Invalid trending anime API response");
+  }
 
   return filterSafeAnime(
     removeDuplicates(data.data)
@@ -65,25 +95,39 @@ export async function searchAnime(
     )}&limit=12`
   );
 
+  if (!response.ok) {
+    throw new Error(
+      `Failed to search anime: ${response.status}`
+    );
+  }
+
   const data = await response.json();
+
+  if (!Array.isArray(data.data)) {
+    throw new Error("Invalid search anime API response");
+  }
 
   return filterSafeAnime(
     removeDuplicates(data.data)
   );
 }
 
-export async function getAnimeById(
-  id: string
-) {
+export async function getAnimeById(id: string) {
   const response = await fetch(
     `https://api.jikan.moe/v4/anime/${id}`
   );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch anime");
+    throw new Error(
+      `Failed to fetch anime detail: ${response.status}`
+    );
   }
 
   const data = await response.json();
+
+  if (!data.data) {
+    throw new Error("Invalid anime detail API response");
+  }
 
   return data.data;
 }
