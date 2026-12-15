@@ -6,8 +6,6 @@ import Link from "next/link";
 import type { Anime } from "@/services/anime";
 import { useLanguage } from "@/components/providers/app-providers";
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CloseIcon,
   HeartFillIcon,
   HeartOutlineIcon,
@@ -79,7 +77,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       }
       exitTimerRef.current = window.setTimeout(() => {
         setExitingIndex(null);
-      }, 650);
+      }, 860);
     },
     [activeIndex, total]
   );
@@ -218,10 +216,10 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
           if (isCurrent) {
             stackClasses =
-              "z-30 opacity-100 translate-x-0 scale-100 shadow-[0_18px_48px_rgba(0,0,0,0.45)]";
+              "z-30 opacity-100 translate-x-0 scale-100 brightness-100 shadow-[0_18px_48px_rgba(0,0,0,0.45)]";
           } else if (isExiting) {
             stackClasses =
-              "pointer-events-none z-25 opacity-0 -translate-x-8 scale-[0.95]";
+              "pointer-events-none z-25 opacity-0 -translate-x-10 scale-[0.94] brightness-75";
           } else if (isStack1) {
             stackClasses =
               "hidden xl:flex z-20 opacity-95 translate-x-[96px] scale-[0.88] cursor-pointer brightness-[0.82] hover:brightness-95 shadow-[0_14px_34px_rgba(0,0,0,0.4)]";
@@ -247,7 +245,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                     }
                   : undefined
               }
-              className={`absolute left-0 top-0 flex h-full w-full origin-right flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-[#141d21] transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform xl:w-[calc(100%-176px)] ${stackClasses}`}
+              className={`absolute left-0 top-0 flex h-full w-full origin-right flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-[#141d21] transition-[transform,opacity,filter] duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform xl:w-[calc(100%-176px)] ${stackClasses}`}
             >
               {/* Same HD widescreen backdrop for seamless zero-flicker glide */}
               <Image
@@ -319,18 +317,18 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                           setTrailerAnime(slide);
                         }}
                         aria-label={`${t.home.playTrailer}: ${displayTitle}`}
-                        className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] ring-4 ring-white/15 shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
-                        <PlayFillIcon size={18} className="translate-x-0.5" />
+                        <PlayFillIcon size={22} className="translate-x-0.5" />
                       </button>
                     ) : (
                       <Link
                         href={`/anime/${slide.mal_id}`}
                         tabIndex={isCurrent ? 0 : -1}
                         aria-label={`${t.home.viewDetails}: ${displayTitle}`}
-                        className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white"
+                        className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] ring-4 ring-white/15 shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white"
                       >
-                        <PlayFillIcon size={18} className="translate-x-0.5" />
+                        <PlayFillIcon size={22} className="translate-x-0.5" />
                       </Link>
                     )}
 
@@ -388,27 +386,6 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           );
         })}
 
-        {/* Subtle Prev / Next Arrows over the Front Card */}
-        {total > 1 && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-40 flex w-full items-center justify-between px-3.5 xl:w-[calc(100%-176px)]">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous slide"
-              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#0e1518]/55 text-white opacity-0 backdrop-blur-md transition-all duration-200 hover:bg-[#0e1518]/85 group-hover/deck:opacity-100 focus-visible:opacity-100"
-            >
-              <ChevronLeftIcon size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next slide"
-              className="pointer-events-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#0e1518]/55 text-white opacity-0 backdrop-blur-md transition-all duration-200 hover:bg-[#0e1518]/85 group-hover/deck:opacity-100 focus-visible:opacity-100"
-            >
-              <ChevronRightIcon size={18} />
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Mobile/Tablet Pagination Dots */}
