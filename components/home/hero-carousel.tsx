@@ -216,16 +216,16 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
           if (isCurrent) {
             stackClasses =
-              "z-30 opacity-100 translate-x-0 scale-100 brightness-100 shadow-[0_18px_48px_rgba(0,0,0,0.45)]";
+              "z-30 opacity-100 translate-x-0 scale-100 brightness-100 shadow-[0_22px_54px_rgba(0,0,0,0.5)]";
           } else if (isExiting) {
             stackClasses =
-              "pointer-events-none z-25 opacity-0 -translate-x-10 scale-[0.94] brightness-75";
+              "pointer-events-none z-5 opacity-0 xl:translate-x-[185px] xl:scale-[0.74] -translate-x-6 scale-[0.92] brightness-50";
           } else if (isStack1) {
             stackClasses =
-              "hidden xl:flex z-20 opacity-95 translate-x-[96px] scale-[0.88] cursor-pointer brightness-[0.82] hover:brightness-95 shadow-[0_14px_34px_rgba(0,0,0,0.4)]";
+              "hidden xl:flex z-20 opacity-95 translate-x-[96px] scale-[0.88] cursor-pointer brightness-[0.8] hover:translate-x-[80px] hover:scale-[0.91] hover:brightness-100 shadow-[0_14px_34px_rgba(0,0,0,0.42)]";
           } else if (isStack2) {
             stackClasses =
-              "hidden xl:flex z-10 opacity-75 translate-x-[176px] scale-[0.76] cursor-pointer brightness-[0.62] hover:brightness-75 shadow-[0_10px_24px_rgba(0,0,0,0.35)]";
+              "hidden xl:flex z-10 opacity-75 translate-x-[176px] scale-[0.76] cursor-pointer brightness-[0.6] hover:translate-x-[162px] hover:scale-[0.79] hover:brightness-[0.85] shadow-[0_10px_24px_rgba(0,0,0,0.35)]";
           }
 
           return (
@@ -317,18 +317,18 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                           setTrailerAnime(slide);
                         }}
                         aria-label={`${t.home.playTrailer}: ${displayTitle}`}
-                        className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] ring-4 ring-white/15 shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
-                        <PlayFillIcon size={22} className="translate-x-0.5" />
+                        <PlayFillIcon size={22} className="translate-x-[1px]" />
                       </button>
                     ) : (
                       <Link
                         href={`/anime/${slide.mal_id}`}
                         tabIndex={isCurrent ? 0 : -1}
                         aria-label={`${t.home.viewDetails}: ${displayTitle}`}
-                        className="flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] ring-4 ring-white/15 shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#0e1518] shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-white"
                       >
-                        <PlayFillIcon size={22} className="translate-x-0.5" />
+                        <PlayFillIcon size={22} className="translate-x-[1px]" />
                       </Link>
                     )}
 
