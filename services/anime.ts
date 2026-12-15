@@ -38,6 +38,7 @@ export type Anime = {
   rating?: string | null;
   synopsis?: string | null;
   source?: string | null;
+  bannerImage?: string | null;
   aired?: {
     string?: string | null;
   };
@@ -78,59 +79,276 @@ export const DASHBOARD_GENRES = [
   { id: 37, slug: "supernatural", name: "Supernatural" },
 ] as const;
 
-export function removeDuplicates(anime: Anime[]): Anime[] {
-  return anime.filter(
-    (item, index, self) =>
-      index === self.findIndex((a) => a.mal_id === item.mal_id)
-  );
+const ANILIST_ENDPOINT = "https://graphql.anilist.co";
+
+type AniListMedia = {
+  id: number;
+  idMal?: number | null;
+  title: {
+    romaji?: string | null;
+    english?: string | null;
+    native?: string | null;
+  };
+  description?: string | null;
+  averageScore?: number | null;
+  popularity?: number | null;
+  episodes?: number | null;
+  duration?: number | null;
+  format?: string | null;
+  status?: string | null;
+  season?: string | null;
+  seasonYear?: number | null;
+  source?: string | null;
+  isAdult?: boolean | null;
+  genres?: string[] | null;
+  bannerImage?: string | null;
+  coverImage?: {
+    extraLarge?: string | null;
+    large?: string | null;
+    medium?: string | null;
+  } | null;
+  trailer?: {
+    id?: string | null;
+    site?: string | null;
+    thumbnail?: string | null;
+  } | null;
+  studios?: {
+    nodes?: { id: number; name: string }[] | null;
+  } | null;
+  rankings?: {
+    rank: number;
+    type: string;
+    allTime: boolean;
+  }[] | null;
+};
+
+const MEDIA_FIELDS = `
+  id
+  idMal
+  title {
+    romaji
+    english
+    native
+  }
+  description(asHtml: false)
+  averageScore
+  popularity
+  episodes
+  duration
+  format
+  status
+  season
+  seasonYear
+  source
+  isAdult
+  genres
+  bannerImage
+  coverImage {
+    extraLarge
+    large
+    medium
+  }
+  trailer {
+    id
+    site
+    thumbnail
+  }
+  studios(isMain: true) {
+    nodes {
+      id
+      name
+    }
+  }
+  rankings {
+    rank
+    type
+    allTime
+  }
+`;
+
+function stripHtml(text?: string | null): string | null {
+  if (!text) return null;
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .trim();
 }
 
-export function filterSafeAnime(anime: Anime[]): Anime[] {
-  return anime.filter(
-    (item) =>
-      item.rating !== "Rx - Hentai" &&
-      item.rating !== "R+ - Mild Nudity"
-  );
+function formatStatus(status?: string | null): string | null {
+  switch (status) {
+    case "RELEASING":
+      return "Currently Airing";
+    case "FINISHED":
+      return "Finished Airing";
+    case "NOT_YET_RELEASED":
+      return "Not yet aired";
+    default:
+      return status ?? null;
+  }
 }
 
-async function fetchJikanList(
-  url: string,
+function mapAniListToAnime(media: AniListMedia): Anime {
+  const posterLarge =
+    media.coverImage?.extraLarge ||
+    media.coverImage?.large ||
+    media.coverImage?.medium ||
+    "";
+  const posterMedium = media.coverImage?.large || posterLarge;
+  const isYoutube = media.trailer?.site?.toLowerCase() === "youtube";
+  const youtubeId = isYoutube ? media.trailer?.id ?? null : null;
+  const ratedRank = media.rankings?.find(
+    (r) => r.type === "RATED" && r.allTime
+  )?.rank;
+  const popRank = media.rankings?.find(
+    (r) => r.type === "POPULAR" && r.allTime
+  )?.rank;
+
+  return {
+    mal_id: media.id,
+    title: media.title.romaji || media.title.english || "Untitled",
+    title_english: media.title.english ?? null,
+    title_japanese: media.title.native ?? null,
+    score:
+      typeof media.averageScore === "number"
+        ? Number((media.averageScore / 10).toFixed(2))
+        : null,
+    rank: ratedRank ?? null,
+    popularity: popRank ?? media.popularity ?? null,
+    episodes: media.episodes ?? null,
+    duration: media.duration ? `${media.duration} min per ep` : null,
+    type: media.format ? media.format.replace("_", " ") : "TV",
+    status: formatStatus(media.status),
+    season: media.season
+      ? media.season.charAt(0) + media.season.slice(1).toLowerCase()
+      : null,
+    year: media.seasonYear ?? null,
+    rating: media.isAdult ? "Rx - Hentai" : "PG-13",
+    synopsis: stripHtml(media.description),
+    source: media.source
+      ? media.source
+          .replace(/_/g, " ")
+          .toLowerCase()
+          .replace(/^\w/, (c) => c.toUpperCase())
+      : null,
+    bannerImage: media.bannerImage ?? null,
+    genres: (media.genres ?? []).map((name, idx) => ({
+      mal_id: idx + 1,
+      name,
+    })),
+    studios: (media.studios?.nodes ?? []).map((s) => ({
+      mal_id: s.id,
+      name: s.name,
+    })),
+    trailer: {
+      youtube_id: youtubeId,
+      url: youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : null,
+      embed_url: youtubeId
+        ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0`
+        : null,
+      images: {
+        maximum_image_url:
+          media.bannerImage ||
+          (youtubeId
+            ? `https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`
+            : null),
+        large_image_url: media.bannerImage || media.trailer?.thumbnail || null,
+      },
+    },
+    images: {
+      jpg: {
+        image_url: posterMedium,
+        large_image_url: posterLarge,
+        small_image_url: media.coverImage?.medium ?? posterMedium,
+      },
+      webp: {
+        image_url: posterMedium,
+        large_image_url: posterLarge,
+      },
+    },
+  };
+}
+
+async function queryAniList<T>(
+  query: string,
+  variables: Record<string, unknown>,
   revalidate = 1800
-): Promise<Anime[]> {
+): Promise<T | null> {
   try {
-    const response = await fetch(url, {
+    const response = await fetch(ANILIST_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ query, variables }),
       next: { revalidate },
     });
 
     if (!response.ok) {
-      console.error(`Jikan API error (${response.status}): ${url}`);
-      return [];
+      console.error(`AniList API error (${response.status})`);
+      return null;
     }
 
-    const data = await response.json();
-    if (!Array.isArray(data.data)) {
-      return [];
+    const json = await response.json();
+    if (json.errors) {
+      console.error("AniList GraphQL errors:", json.errors);
+      return null;
     }
 
-    return filterSafeAnime(removeDuplicates(data.data));
+    return (json.data as T) ?? null;
   } catch (error) {
-    console.error(`Failed to fetch Jikan URL (${url}):`, error);
-    return [];
+    console.error("Failed to fetch AniList API:", error);
+    return null;
   }
 }
 
-export async function getTopAnime(limit = 20): Promise<Anime[]> {
-  return fetchJikanList(
-    `https://api.jikan.moe/v4/top/anime?sfw=true&limit=${limit}`,
-    3600
-  );
-}
-
 export async function getTrendingAnime(limit = 20): Promise<Anime[]> {
-  return fetchJikanList(
-    `https://api.jikan.moe/v4/seasons/now?sfw=true&limit=${limit}`,
+  const query = `
+    query ($perPage: Int) {
+      Page(page: 1, perPage: $perPage) {
+        media(type: ANIME, isAdult: false, sort: [TRENDING_DESC, POPULARITY_DESC]) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Page: { media: AniListMedia[] } }>(
+    query,
+    { perPage: limit },
     1800
   );
+
+  return (data?.Page?.media ?? []).map(mapAniListToAnime);
+}
+
+export async function getTopAnime(limit = 20): Promise<Anime[]> {
+  const query = `
+    query ($perPage: Int) {
+      Page(page: 1, perPage: $perPage) {
+        media(type: ANIME, isAdult: false, sort: [SCORE_DESC, POPULARITY_DESC]) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Page: { media: AniListMedia[] } }>(
+    query,
+    { perPage: limit },
+    3600
+  );
+
+  return (data?.Page?.media ?? []).map(mapAniListToAnime);
+}
+
+function mapFormatFilter(type?: string): string | undefined {
+  if (!type || type === "all") return undefined;
+  const upper = type.toUpperCase();
+  if (["TV", "MOVIE", "OVA", "ONA", "SPECIAL"].includes(upper)) {
+    return upper;
+  }
+  return undefined;
 }
 
 export async function getAnimeByGenre(
@@ -138,48 +356,97 @@ export async function getAnimeByGenre(
   limit = 15,
   type?: string
 ): Promise<Anime[]> {
-  const params = new URLSearchParams({
-    genres: String(genreId),
-    order_by: "score",
-    sort: "desc",
-    sfw: "true",
-    limit: String(limit),
-  });
-  if (type && type !== "all") {
-    params.set("type", type);
+  const genreEntry = DASHBOARD_GENRES.find((g) => g.id === genreId);
+  if (!genreEntry || genreEntry.id === 0) {
+    return getTrendingAnime(limit);
   }
-  return fetchJikanList(
-    `https://api.jikan.moe/v4/anime?${params.toString()}`,
+
+  const format = mapFormatFilter(type);
+  const query = `
+    query ($perPage: Int, $genre: String, $format: MediaFormat) {
+      Page(page: 1, perPage: $perPage) {
+        media(
+          type: ANIME
+          isAdult: false
+          genre: $genre
+          format: $format
+          sort: [POPULARITY_DESC, SCORE_DESC]
+        ) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Page: { media: AniListMedia[] } }>(
+    query,
+    { perPage: limit, genre: genreEntry.name, format },
     1800
   );
+
+  return (data?.Page?.media ?? []).map(mapAniListToAnime);
 }
 
 export async function searchAnime(
-  query: string,
+  queryText: string,
   limit = 16
 ): Promise<Anime[]> {
-  return fetchJikanList(
-    `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(
-      query
-    )}&sfw=true&limit=${limit}`,
+  const query = `
+    query ($perPage: Int, $search: String) {
+      Page(page: 1, perPage: $perPage) {
+        media(type: ANIME, isAdult: false, search: $search, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Page: { media: AniListMedia[] } }>(
+    query,
+    { perPage: limit, search: queryText },
     600
   );
+
+  return (data?.Page?.media ?? []).map(mapAniListToAnime);
 }
 
 export async function getAnimeById(id: string): Promise<Anime> {
-  const response = await fetch(`https://api.jikan.moe/v4/anime/${id}`, {
-    next: { revalidate: 3600 },
-  });
+  const numericId = Number(id);
+  const query = `
+    query ($id: Int) {
+      Media(id: $id, type: ANIME) {
+        ${MEDIA_FIELDS}
+      }
+    }
+  `;
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch anime detail: ${response.status}`);
+  const data = await queryAniList<{ Media: AniListMedia | null }>(
+    query,
+    { id: numericId },
+    3600
+  );
+
+  if (data?.Media) {
+    return mapAniListToAnime(data.Media);
   }
 
-  const data = await response.json();
+  // Fallback: lookup by legacy MAL ID if user opened an old bookmarked MAL URL
+  const malQuery = `
+    query ($idMal: Int) {
+      Media(idMal: $idMal, type: ANIME) {
+        ${MEDIA_FIELDS}
+      }
+    }
+  `;
+  const malData = await queryAniList<{ Media: AniListMedia | null }>(
+    malQuery,
+    { idMal: numericId },
+    3600
+  );
 
-  if (!data.data) {
-    throw new Error("Invalid anime detail API response");
+  if (malData?.Media) {
+    return mapAniListToAnime(malData.Media);
   }
 
-  return data.data;
+  throw new Error(`Anime not found for id: ${id}`);
 }
