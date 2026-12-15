@@ -186,7 +186,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
         onPointerCancel={() => {
           dragStartX.current = null;
         }}
-        className="group/deck relative h-[350px] w-full overflow-hidden select-none sm:h-[390px]"
+        className="group/deck relative h-[350px] w-full overflow-x-clip overflow-y-visible select-none sm:h-[390px]"
       >
         {slides.map((slide, idx) => {
           const slot = (idx - activeIndex + total) % total;
@@ -207,25 +207,22 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               ? isFavorite(slide.mal_id)
               : false;
 
-          // True overlapping stacked deck:
-          // All cards share the exact same hero box (w-[calc(100%-176px)] on xl, full on < xl)
-          // and stack behind each other with origin-right so ONLY the right edge peeks out,
-          // getting progressively smaller & darker deeper in the stack.
+          // True overlapping stacked deck (pure GPU transform + opacity ONLY — zero filter repaint):
           let stackClasses =
             "pointer-events-none z-0 opacity-0 xl:translate-x-[210px] xl:scale-[0.72]";
 
           if (isCurrent) {
             stackClasses =
-              "z-30 opacity-100 translate-x-0 scale-100 brightness-100 shadow-[0_22px_54px_rgba(0,0,0,0.5)]";
+              "z-30 opacity-100 translate-x-0 scale-100 shadow-lg dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]";
           } else if (isExiting) {
             stackClasses =
-              "pointer-events-none z-5 opacity-0 xl:translate-x-[185px] xl:scale-[0.74] -translate-x-6 scale-[0.92] brightness-50";
+              "pointer-events-none z-5 opacity-0 xl:translate-x-[185px] xl:scale-[0.74] -translate-x-6 scale-[0.94]";
           } else if (isStack1) {
             stackClasses =
-              "hidden xl:flex z-20 opacity-95 translate-x-[96px] scale-[0.88] cursor-pointer brightness-[0.8] hover:translate-x-[80px] hover:scale-[0.91] hover:brightness-100 shadow-[0_14px_34px_rgba(0,0,0,0.42)]";
+              "hidden xl:flex z-20 opacity-100 translate-x-[96px] scale-[0.88] cursor-pointer hover:translate-x-[84px] hover:scale-[0.905] shadow-md dark:shadow-[0_10px_28px_rgba(0,0,0,0.38)]";
           } else if (isStack2) {
             stackClasses =
-              "hidden xl:flex z-10 opacity-75 translate-x-[176px] scale-[0.76] cursor-pointer brightness-[0.6] hover:translate-x-[162px] hover:scale-[0.79] hover:brightness-[0.85] shadow-[0_10px_24px_rgba(0,0,0,0.35)]";
+              "hidden xl:flex z-10 opacity-90 translate-x-[176px] scale-[0.76] cursor-pointer hover:translate-x-[166px] hover:scale-[0.785] shadow-sm dark:shadow-[0_8px_20px_rgba(0,0,0,0.3)]";
           }
 
           return (
@@ -245,7 +242,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                     }
                   : undefined
               }
-              className={`absolute left-0 top-0 flex h-full w-full origin-right flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-[#141d21] transition-[transform,opacity,filter] duration-[850ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform xl:w-[calc(100%-176px)] ${stackClasses}`}
+              className={`group/card absolute left-0 top-0 flex h-full w-full origin-right flex-col justify-between overflow-hidden rounded-[26px] border border-black/10 dark:border-white/10 bg-[#141d21] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform xl:w-[calc(100%-176px)] ${stackClasses}`}
             >
               {/* Same HD widescreen backdrop for seamless zero-flicker glide */}
               <Image
@@ -255,6 +252,18 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                 priority={idx === 0}
                 sizes="(max-width: 1280px) 100vw, 76vw"
                 className="object-cover"
+              />
+
+              {/* GPU-composited depth veil for background stack cards (replaces expensive CSS filter) */}
+              <div
+                className={`pointer-events-none absolute inset-0 bg-[#0b1013] transition-opacity duration-500 ${
+                  isCurrent
+                    ? "opacity-0"
+                    : isStack1
+                      ? "opacity-25 group-hover/card:opacity-10"
+                      : "opacity-45 group-hover/card:opacity-25"
+                }`}
+                aria-hidden="true"
               />
 
               {/* Editorial scrim */}
