@@ -20,7 +20,7 @@ export default async function AnimeDetailPage({
           <div>
             <div className="relative h-[550px] rounded-2xl overflow-hidden border border-slate-800">
               <Image
-                src={anime.images.jpg.large_image_url}
+                src={anime.images.jpg.large_image_url ?? anime.images.jpg.image_url}
                 alt={anime.title}
                 fill
                 className="object-cover"
@@ -89,7 +89,7 @@ export default async function AnimeDetailPage({
               </h2>
 
               <div className="flex flex-wrap gap-3">
-                {anime.genres.map(
+                {(anime.genres ?? []).map(
                   (genre: {
                     mal_id: number;
                     name: string;
