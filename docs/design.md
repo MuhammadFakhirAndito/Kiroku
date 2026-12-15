@@ -11,7 +11,7 @@
 
 **Kiroku (記録)** means *"record / archive / chronicle"* in Japanese. Instead of generic dark-neon anime templates, Kiroku adopts a calm, high-contrast, editorial streaming aesthetic inspired by tactile Japanese print/stamps (*hanko*) and modern media platforms (Apple TV+, MUBI, Letterboxd):
 
-- **Floating App Shell:** A softly framed canvas with a floating left sidebar (`rounded-3xl`) for navigation and a compact *Continue Watching* widget, paired with a top utility bar (search, quick filter pills, Surprise Me, language switcher, theme toggle).
+- **Interactive Dashboard Shell (v2):** A clean docked left sidebar (`w-[258px]`) housing primary navigation and **visual Continue Watching backdrop cards** (with episode progress percentage and crimson progress bar), paired with an interactive main canvas: format dropdown + search bar with inline filter trigger, a **Stacked Peek Hero Carousel**, an **interactive Genre Filter Strip** with `< >` carousel controls, and a crisp 5-column portrait catalog grid.
 - **Single Authoritative Accent:** **Hanko Crimson** (`#DC2626` / `#E11D48`) used sparingly for active states, primary indicators, and watch progress bars—never overused on every card or button.
 - **Anti-Slop Rules (Strict):**
   - **NO** purple/magenta/cyan neon gradients or glowing drop shadows.
@@ -44,22 +44,22 @@ All colors are defined as CSS custom properties in `app/globals.css` and wired i
 | `--accent-soft` | `#FEF2F2` | Subtle crimson tint for active nav item background |
 | `--accent-foreground` | `#FFFFFF` | Text on crimson pill (`5.4:1` contrast) |
 
-### 2.2 Dark Mode (Obsidian Matte)
+### 2.2 Dark Mode (Deep Slate Cinema)
 
 | Token | Hex | Role |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#0B0C10` | Outer application backdrop (deep matte obsidian, zero blue cast) |
-| `--bg-surface` | `#13151B` | Floating sidebar, cards, modals, search input |
-| `--bg-surface-muted` | `#1C1F28` | Subtle hover fills, secondary chips, skeleton loaders |
-| `--bg-surface-elevated` | `#181B23` | Dropdowns, popovers, mobile drawer |
-| `--text-primary` | `#F4F5F7` | Headings, anime titles, active labels (`16.8:1` on `#13151B`) |
-| `--text-secondary` | `#A1A7B5` | Descriptions, metadata, nav items (`7.2:1` on `#13151B`) |
-| `--text-muted` | `#7A8191` | Captions, placeholders, timestamps (`4.6:1` on `#13151B`) |
-| `--border-subtle` | `#232734` | 1px hairlines, dividers, card outlines |
-| `--border-strong` | `#32384A` | Focused borders, active input borders |
-| `--accent` | `#E11D48` | Luminous Hanko Crimson (calibrated for dark surfaces) |
+| `--bg-canvas` | `#0E1518` | Outer application backdrop (deep cinema slate) |
+| `--bg-surface` | `#141D21` | Docked sidebar, cards, modals, search input |
+| `--bg-surface-muted` | `#1C272C` | Pill fills, hover states, filter trigger, skeleton loaders |
+| `--bg-surface-elevated` | `#192429` | Dropdowns, popovers, mobile drawer |
+| `--text-primary` | `#F9F8FF` | Headings, anime titles, active labels (`17.2:1` on `#0E1518`) |
+| `--text-secondary` | `#959CA3` | Descriptions, metadata, nav items (`6.7:1` on `#0E1518`) |
+| `--text-muted` | `#6E7881` | Captions, placeholders, timestamps (`4.6:1` on `#0E1518`) |
+| `--border-subtle` | `#243238` | 1px hairlines, dividers, card outlines |
+| `--border-strong` | `#32444C` | Focused borders, active input borders |
+| `--accent` | `#E11D48` | Luminous Hanko Crimson (brand seal, progress bars, active indicator) |
 | `--accent-hover` | `#F43F5E` | Accent hover state on dark surfaces |
-| `--accent-soft` | `rgba(225, 29, 72, 0.14)` | Subtle crimson tint for active nav item |
+| `--accent-soft` | `rgba(225, 29, 72, 0.16)` | Subtle crimson tint for active highlights |
 | `--accent-foreground` | `#FFFFFF` | Text on crimson pill (`4.7:1` contrast) |
 
 ### 2.3 Semantic Status Colors (Watchlist Tracking)
@@ -96,18 +96,16 @@ Loaded via `next/font/google` in `app/layout.tsx` with zero FOUT/FOIT:
 ## 4. Layout & Spatial System
 
 ### 4.1 Desktop Shell (`≥ 1024px`)
-- Outer canvas padding: `p-3 lg:p-5` (`max-w-[1600px] mx-auto`).
-- **Floating Left Sidebar (`w-[252px] shrink-0`):**
-  - Sticky (`sticky top-5 h-[calc(100vh-2.5rem)]`), `rounded-3xl`, `bg-[var(--bg-surface)]`, `border border-[var(--border-subtle)]`.
-  - **Top:** Kiroku logo mark (minimal crimson square *hanko* seal with `記` + **KIROKU** wordmark).
-  - **Primary Nav:** Home, Explore, Schedule, Characters, Watchlist, History.
-  - Active item style: crimson icon + bold crimson label + subtle 6px crimson dot on the right (matching the clean editorial reference).
-  - **Bottom Widget:** Compact **Continue Watching** list (up to 3 active `Watching` anime with tiny thumbnail, title, `EP X/Y`, and quick `+1` button).
-- **Main Content Column (`flex-1 min-w-0`):**
+- Full-height two-column dashboard shell (`max-w-[1600px] mx-auto`).
+- **Docked Left Sidebar (`w-[258px] shrink-0`):**
+  - Sticky (`sticky top-0 h-screen`), `bg-[var(--bg-surface)]`, `border-r border-[var(--border-subtle)]`.
+  - **Top:** Kiroku logo mark (crimson *hanko* seal with `記` + **kiroku** wordmark).
+  - **Primary Nav:** Home, Watchlist & Favorites, Airing Schedule, Trending & Explore, divider, Characters & VAs, Watch History.
+  - **Bottom Widget:** **Visual Continue Watching** — up to 3 wide backdrop cards (`rounded-2xl`, `h-[106px]`) with anime artwork, dark scrim, circular Play/Resume button, frosted `EP X/Y • ZZ%` pill, and 3px Hanko Crimson progress bar.
+- **Main Content Column (`flex-1 min-w-0 p-6`):**
   - **Top Utility Bar:**
-    - Rounded pill Search input (`rounded-full`, instant submit to `/search?q=...` + clear button).
-    - Horizontal Quick Filter Pills (scrollable on smaller screens; active pill uses solid `bg-[var(--accent)] text-white`).
-    - Right utility cluster: **Surprise Me** (dice/shuffle icon button), **ID / EN** language toggle pill, and **Light / Dark** theme toggle button.
+    - Left cluster: **Format Dropdown** (`All / TV Series / Movie / OVA`) + **Search Bar** (`rounded-2xl`) with an **inline Filter Sliders button** (`⚙`) on the right edge that toggles/opens advanced filters.
+    - Right cluster: **Surprise Me** (`✦`), **ID / EN** language pill switcher, and **Light / Dark** theme toggle.
 
 ### 4.2 Mobile & Tablet Shell (`< 1024px`)
 - Sidebar collapses into a clean **Slide-Over Drawer** triggered from the top bar hamburger button (`aria-label`, Escape key closes, backdrop blur dismisses).
@@ -122,25 +120,21 @@ Loaded via `next/font/google` in `app/layout.tsx` with zero FOUT/FOIT:
 
 ## 5. Core Components Specification
 
-### 5.1 Hero Showcase Carousel (Home)
-- Full-bleed rounded container (`rounded-3xl overflow-hidden min-h-[360px] md:min-h-[430px]`).
-- Background: High-res anime artwork with `object-cover` + directional dark scrim (`bg-gradient-to-r from-black/90 via-black/55 to-black/15`).
-- Top-left frosted badge: `Trending Now` (with flame/spark icon, no emoji).
-- Content block (left-aligned, `max-w-xl`):
-  - Large uppercase/bold title (`Outfit`).
-  - Metadata row: `Year • Episodes • ★ Score / 10 • Genres`.
-  - 2-line clamped synopsis (`text-white/80`).
-  - Action row:
-    - Primary CTA: **High-contrast solid white pill** (`bg-white text-neutral-950 hover:bg-neutral-100 rounded-full px-6 py-2.5 font-semibold`) → *"View Details / Lihat Detail"*.
-    - Secondary CTA: **Frosted dark glass pill** (`bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/15 rounded-full px-5 py-2.5`) → *"+ Watchlist"*.
-- Right-edge vertical carousel controls: stacked circular Prev (`↑`) and Next (`↓`) buttons + slide indicator dots (`1/5`).
+### 5.1 Stacked Peek Hero Carousel (Home v2)
+- Horizontal carousel layout featuring a primary cinematic card (`rounded-[26px] min-h-[340px] md:min-h-[370px] flex-1`) flanked by **1–2 peeking upcoming slides** on the right (`hidden xl:flex`) + top-right slide pagination dots (`● ○ ○ ○`).
+- **Top of Primary Slide:** Frosted glass metadata pills (`24 min/ep`, `Adventure`, `Fantasy`, `TV • 2023`, `★ 9.31`).
+- **Bottom of Primary Slide:**
+  - Left: Circular solid-white **Play Trailer** button (`▶`) + bold anime title (`Outfit`) + subtitle (`Play official trailer • Studio`).
+  - Right: Frosted `+ Watchlist` pill + circular **Favorite (`♡`)** button.
 
-### 5.2 Anime Card (Portrait Grid — Standard Catalog)
-- Aspect ratio `3:4` (`aspect-[3/4]`) rounded poster (`rounded-2xl overflow-hidden`) inside a clean card surface.
-- Top-left subtle glass badge: Score (`★ 8.7`) in `font-mono tabular-nums`.
-- Top-right quick-action button: Bookmark / Watchlist status icon (`cursor-pointer`, `min-h-[36px] min-w-[36px]`).
-- Below poster: Title (`line-clamp-2`), compact metadata row (`TV • 12 eps • 2026`), and if in Watchlist, a subtle status pill + 3px crimson progress bar (`w-[X%]`).
-- Hover interaction: subtle image zoom (`scale-[1.03] duration-300 ease-out`) and border emphasis (`hover:border-[var(--border-strong)]`)—no layout shift, no garish glow.
+### 5.2 Interactive Genre Filter Strip (Home v2)
+- Placed directly beneath the Hero Carousel for instant dashboard filtering without page reloads.
+- Scrollable horizontal genre pills (`Trending`, `Action`, `Adventure`, `Comedy`, `Drama`, `Fantasy`, `Mystery`, `Sci-Fi`) + circular `<` `>` carousel/pagination arrows on the right.
+- Active pill uses high-contrast inversion (`bg-white text-neutral-950` in Dark Mode; `bg-neutral-950 text-white` in Light Mode).
+
+### 5.3 Anime Card (5-Column Portrait Grid — Standard Catalog)
+- Clean borderless-feel portrait poster (`aspect-[3/4] rounded-[18px] overflow-hidden`) with subtle hover zoom (`scale-[1.03] duration-300`) and quick Watchlist bookmark button.
+- Below poster: Bold title (`Outfit`, `line-clamp-1`) and compact `Year • ★ Score` line in `JetBrains Mono tabular-nums` (Amber star `#FBBF24` / `#D97706`), plus a subtle 3px progress bar if actively tracked in Watchlist.
 
 ### 5.3 Continue Watching / Landscape Card
 - Used on Home ("Continue Watching") and Watchlist.
