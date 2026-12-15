@@ -213,16 +213,16 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
 
           if (isCurrent) {
             stackClasses =
-              "z-30 opacity-100 translate-x-0 scale-100 shadow-lg dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]";
+              "z-30 opacity-100 translate-x-0 scale-100 dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]";
           } else if (isExiting) {
             stackClasses =
               "pointer-events-none z-5 opacity-0 xl:translate-x-[185px] xl:scale-[0.74] -translate-x-6 scale-[0.94]";
           } else if (isStack1) {
             stackClasses =
-              "hidden xl:flex z-20 opacity-100 translate-x-[96px] scale-[0.88] cursor-pointer hover:translate-x-[84px] hover:scale-[0.905] shadow-md dark:shadow-[0_10px_28px_rgba(0,0,0,0.38)]";
+              "hidden xl:flex z-20 opacity-100 translate-x-[96px] scale-[0.88] cursor-pointer hover:translate-x-[84px] hover:scale-[0.905] dark:shadow-[0_10px_28px_rgba(0,0,0,0.38)]";
           } else if (isStack2) {
             stackClasses =
-              "hidden xl:flex z-10 opacity-90 translate-x-[176px] scale-[0.76] cursor-pointer hover:translate-x-[166px] hover:scale-[0.785] shadow-sm dark:shadow-[0_8px_20px_rgba(0,0,0,0.3)]";
+              "hidden xl:flex z-10 opacity-90 translate-x-[176px] scale-[0.76] cursor-pointer hover:translate-x-[166px] hover:scale-[0.785] dark:shadow-[0_8px_20px_rgba(0,0,0,0.3)]";
           }
 
           return (
