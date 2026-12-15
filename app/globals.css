@@ -1,8 +1,65 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Light Mode — Editorial Off-White */
 :root {
-  --background: #020617;
-  --foreground: #f8fafc;
+  --bg-canvas: #f3f4f6;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f8f9fa;
+  --bg-surface-elevated: #ffffff;
+  --text-primary: #111318;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+  --accent: #d91e36;
+  --accent-hover: #b91c2e;
+  --accent-soft: #fef2f2;
+  --accent-foreground: #ffffff;
+  --pill-active-bg: #111318;
+  --pill-active-fg: #ffffff;
+  --star-color: #d97706;
+  --status-watching-bg: #fef2f2;
+  --status-watching-fg: #d91e36;
+  --status-completed-bg: #ecfdf5;
+  --status-completed-fg: #047857;
+  --status-plan-bg: #eff6ff;
+  --status-plan-fg: #1d4ed8;
+  --status-dropped-bg: #f3f4f6;
+  --status-dropped-fg: #6b7280;
+}
+
+/* Dark Mode — Deep Slate Cinema */
+.dark {
+  --bg-canvas: #0e1518;
+  --bg-surface: #141d21;
+  --bg-surface-muted: #1c272c;
+  --bg-surface-elevated: #192429;
+  --text-primary: #f9f8ff;
+  --text-secondary: #959ca3;
+  --text-muted: #6e7881;
+  --border-subtle: #243238;
+  --border-strong: #32444c;
+  --accent: #e11d48;
+  --accent-hover: #f43f5e;
+  --accent-soft: rgba(225, 29, 72, 0.16);
+  --accent-foreground: #ffffff;
+  --pill-active-bg: #f9f8ff;
+  --pill-active-fg: #0e1518;
+  --star-color: #fbbf24;
+  --status-watching-bg: rgba(225, 29, 72, 0.16);
+  --status-watching-fg: #fb7185;
+  --status-completed-bg: rgba(16, 185, 129, 0.16);
+  --status-completed-fg: #34d399;
+  --status-plan-bg: rgba(59, 130, 246, 0.16);
+  --status-plan-fg: #60a5fa;
+  --status-dropped-bg: rgba(149, 156, 163, 0.14);
+  --status-dropped-fg: #959ca3;
 }
 
 html {
@@ -10,19 +67,57 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #020617;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #8b5cf6;
+  background: var(--border-strong);
   border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

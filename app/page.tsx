@@ -1,4 +1,3 @@
-import Navbar from "@/components/navbar";
 import Hero from "@/components/hero";
 import AnimeCard from "@/components/animecard";
 import { getTopAnime, Anime } from "@/services/anime";
@@ -15,39 +14,34 @@ export default async function Home() {
   const hasData = Array.isArray(trendingAnime) && trendingAnime.length > 0;
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <div className="container mx-auto px-6">
-        <Navbar />
-        <Hero />
+    <div className="space-y-10">
+      <Hero />
 
-        <section className="py-20">
-          <h2 className="text-3xl font-bold mb-8">
-            Trending Anime
-          </h2>
+      <section>
+        <h2 className="mb-6 font-display text-2xl font-bold text-[var(--text-primary)]">
+          Trending Anime
+        </h2>
 
-          {/* STATE: EMPTY */}
-          {!hasData && (
-            <div className="text-gray-400">
-              No anime data available.
-            </div>
-          )}
+        {!hasData && (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--text-secondary)]">
+            No anime data available.
+          </div>
+        )}
 
-          {/* STATE: DATA */}
-          {hasData && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trendingAnime.slice(0, 6).map((anime: Anime) => (
-                <AnimeCard
-                  key={anime.mal_id}
-                  id={anime.mal_id}
-                  title={anime.title}
-                  image={anime.images.jpg.image_url}
-                  score={anime.score}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+        {hasData && (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+            {trendingAnime.slice(0, 10).map((anime: Anime) => (
+              <AnimeCard
+                key={anime.mal_id}
+                id={anime.mal_id}
+                title={anime.title}
+                image={anime.images.jpg.image_url}
+                score={anime.score}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

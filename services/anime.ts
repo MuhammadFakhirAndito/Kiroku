@@ -65,25 +65,34 @@ export async function getTopAnime(): Promise<Anime[]> {
 }
 
 export async function getTrendingAnime(): Promise<Anime[]> {
-  const response = await fetch(
-    "https://api.jikan.moe/v4/seasons/now"
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch trending anime: ${response.status}`
+  try {
+    const response = await fetch(
+      "https://api.jikan.moe/v4/seasons/now",
+      {
+        next: {
+          revalidate: 1800,
+        },
+      }
     );
+
+    if (!response.ok) {
+      console.error(`Jikan trending API error: ${response.status}`);
+      return [];
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.data)) {
+      return [];
+    }
+
+    return filterSafeAnime(
+      removeDuplicates(data.data)
+    );
+  } catch (error) {
+    console.error("Failed to fetch trending anime:", error);
+    return [];
   }
-
-  const data = await response.json();
-
-  if (!Array.isArray(data.data)) {
-    throw new Error("Invalid trending anime API response");
-  }
-
-  return filterSafeAnime(
-    removeDuplicates(data.data)
-  );
 }
 
 export async function searchAnime(
