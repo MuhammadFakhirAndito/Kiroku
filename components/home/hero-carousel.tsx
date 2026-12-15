@@ -79,7 +79,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       }
       exitTimerRef.current = window.setTimeout(() => {
         setExitingIndex(null);
-      }, 720);
+      }, 650);
     },
     [activeIndex, total]
   );
@@ -161,7 +161,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Top-right Pagination Dots on XL Desktop */}
+      {/* Top-right Pagination Dots */}
       <div className="mb-2.5 hidden items-center justify-end gap-1.5 pr-1 xl:flex">
         {slides.map((slide, idx) => {
           const isCurrent = idx === activeIndex;
@@ -181,20 +181,20 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
         })}
       </div>
 
-      {/* Morphing Deck Stage */}
+      {/* True Overlapping Stacked Deck Stage */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           dragStartX.current = null;
         }}
-        className="group/deck relative h-[350px] w-full overflow-hidden select-none sm:h-[385px]"
+        className="group/deck relative h-[350px] w-full overflow-hidden select-none sm:h-[390px]"
       >
         {slides.map((slide, idx) => {
           const slot = (idx - activeIndex + total) % total;
           const isCurrent = slot === 0;
-          const isPeek1 = slot === 1;
-          const isPeek2 = slot === 2;
+          const isStack1 = slot === 1;
+          const isStack2 = slot === 2;
           const isExiting = idx === exitingIndex && !isCurrent;
 
           const displayTitle =
@@ -209,34 +209,32 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
               ? isFavorite(slide.mal_id)
               : false;
 
-          // Compute morphing slot geometry:
-          // - slot 0: expands to Main Hero (left: 0, width: full or calc(100% - 252px) on xl)
-          // - slot 1: Peek Card 1 on the right (xl visible, clickable -> flies left & expands into slot 0!)
-          // - slot 2: Peek Card 2 on the far right (xl visible, glides into slot 1!)
-          // - exiting (old main hero): fades & scales down smoothly, then parks behind the right deck
-          // - other slots: parked invisibly behind Peek Card 2 ready to enter from the right
-          let slotClasses =
-            "pointer-events-none left-full top-[54px] h-[270px] w-[72px] opacity-0 scale-95 z-0";
+          // True overlapping stacked deck:
+          // All cards share the exact same hero box (w-[calc(100%-176px)] on xl, full on < xl)
+          // and stack behind each other with origin-right so ONLY the right edge peeks out,
+          // getting progressively smaller & darker deeper in the stack.
+          let stackClasses =
+            "pointer-events-none z-0 opacity-0 xl:translate-x-[210px] xl:scale-[0.72]";
 
           if (isCurrent) {
-            slotClasses =
-              "left-0 top-0 h-full w-full xl:w-[calc(100%-252px)] opacity-100 scale-100 z-30 shadow-xl";
+            stackClasses =
+              "z-30 opacity-100 translate-x-0 scale-100 shadow-[0_18px_48px_rgba(0,0,0,0.45)]";
           } else if (isExiting) {
-            slotClasses =
-              "pointer-events-none left-0 top-0 h-full w-full xl:w-[calc(100%-252px)] opacity-0 scale-[0.95] z-10";
-          } else if (isPeek1) {
-            slotClasses =
-              "hidden xl:flex left-[calc(100%-236px)] top-[20px] h-[345px] w-[142px] opacity-100 scale-100 z-20 cursor-pointer hover:-translate-y-1";
-          } else if (isPeek2) {
-            slotClasses =
-              "hidden xl:flex left-[calc(100%-78px)] top-[44px] h-[298px] w-[78px] opacity-85 scale-100 z-10 cursor-pointer hover:opacity-100 hover:-translate-y-1";
+            stackClasses =
+              "pointer-events-none z-25 opacity-0 -translate-x-8 scale-[0.95]";
+          } else if (isStack1) {
+            stackClasses =
+              "hidden xl:flex z-20 opacity-95 translate-x-[96px] scale-[0.88] cursor-pointer brightness-[0.82] hover:brightness-95 shadow-[0_14px_34px_rgba(0,0,0,0.4)]";
+          } else if (isStack2) {
+            stackClasses =
+              "hidden xl:flex z-10 opacity-75 translate-x-[176px] scale-[0.76] cursor-pointer brightness-[0.62] hover:brightness-75 shadow-[0_10px_24px_rgba(0,0,0,0.35)]";
           }
 
           return (
             <div
               key={slide.mal_id}
               role={!isCurrent ? "button" : undefined}
-              tabIndex={isPeek1 || isPeek2 ? 0 : -1}
+              tabIndex={isStack1 || isStack2 ? 0 : -1}
               aria-label={!isCurrent ? `Switch to ${displayTitle}` : undefined}
               onClick={!isCurrent ? () => transitionTo(idx) : undefined}
               onKeyDown={
@@ -249,45 +247,33 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                     }
                   : undefined
               }
-              className={`absolute flex flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[#141d21] transition-[left,top,width,height,opacity,transform,border-radius] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[left,width,transform,opacity] ${slotClasses}`}
+              className={`absolute left-0 top-0 flex h-full w-full origin-right flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-[#141d21] transition-[transform,opacity,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform xl:w-[calc(100%-176px)] ${stackClasses}`}
             >
-              {/* Artwork */}
+              {/* Same HD widescreen backdrop for seamless zero-flicker glide */}
               <Image
-                src={isCurrent ? getBackdropUrl(slide) : getPosterUrl(slide)}
+                src={getBackdropUrl(slide)}
                 alt={displayTitle}
                 fill
                 priority={idx === 0}
-                sizes={
-                  isCurrent
-                    ? "(max-width: 1280px) 100vw, 72vw"
-                    : "160px"
-                }
-                className={`object-cover transition-transform duration-700 ease-out ${
-                  isCurrent ? "scale-100" : "scale-[1.03]"
-                }`}
+                sizes="(max-width: 1280px) 100vw, 76vw"
+                className="object-cover"
               />
 
-              {/* Editorial dark scrim */}
+              {/* Editorial scrim */}
               <div
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                  isCurrent
-                    ? "bg-gradient-to-t from-[#0b1013]/95 via-[#0b1013]/45 to-[#0b1013]/30 opacity-100"
-                    : "bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-95"
-                }`}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1013]/92 via-[#0b1013]/35 to-[#0b1013]/25"
                 aria-hidden="true"
               />
-              {isCurrent && (
-                <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b1013]/75 via-transparent to-transparent"
-                  aria-hidden="true"
-                />
-              )}
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b1013]/65 via-transparent to-transparent"
+                aria-hidden="true"
+              />
 
-              {/* Active Main Hero Content */}
+              {/* Active Front Card UI (cleanly hidden on peeking cards behind it) */}
               <div
                 className={`relative z-10 flex h-full flex-col justify-between p-5 transition-all duration-500 sm:p-7 ${
                   isCurrent
-                    ? "translate-y-0 opacity-100 delay-150"
+                    ? "translate-y-0 opacity-100 delay-100"
                     : "pointer-events-none translate-y-2 opacity-0"
                 }`}
               >
@@ -398,22 +384,13 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                   </div>
                 </div>
               </div>
-
-              {/* Peek Card 1 Title Overlay */}
-              {isPeek1 && (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5">
-                  <p className="line-clamp-2 font-display text-xs font-bold leading-snug text-white">
-                    {displayTitle}
-                  </p>
-                </div>
-              )}
             </div>
           );
         })}
 
-        {/* Subtle Prev / Next Arrows over the Main Hero area */}
+        {/* Subtle Prev / Next Arrows over the Front Card */}
         {total > 1 && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-40 flex w-full items-center justify-between px-3.5 xl:w-[calc(100%-252px)]">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-40 flex w-full items-center justify-between px-3.5 xl:w-[calc(100%-176px)]">
             <button
               type="button"
               onClick={goPrev}
