@@ -1,139 +1,48 @@
-import Image from "next/image";
-import { getAnimeById } from "@/services/anime";
-import { HistoryRecorder } from "@/components/anime/history-recorder";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getAnimeDetail } from "@/services/anime";
+import { AnimeDetailView } from "@/components/anime/anime-detail-view";
 
-export default async function AnimeDetailPage({
-  params,
-}: {
+type PageProps = {
   params: Promise<{ id: string }>;
-}) {
+};
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { id } = await params;
+  const anime = await getAnimeDetail(id);
+  if (!anime) {
+    return { title: "Anime Not Found" };
+  }
+  return {
+    title: anime.title,
+    description: anime.synopsis?.slice(0, 160) ?? undefined,
+  };
+}
 
-  const anime = await getAnimeById(id);
+export default async function AnimeDetailPage({ params }: PageProps) {
+  const { id } = await params;
+  const anime = await getAnimeDetail(id);
 
-  return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <HistoryRecorder
-        anime={{
-          mal_id: anime.mal_id,
-          title: anime.title,
-          title_english: anime.title_english ?? null,
-          image: anime.images.jpg.large_image_url ?? anime.images.jpg.image_url,
-          bannerImage: anime.bannerImage ?? null,
-          score: anime.score ?? null,
-          episodes: anime.episodes ?? null,
-          year: anime.year ?? null,
-          type: anime.type ?? null,
-        }}
-      />
-      <div className="max-w-7xl mx-auto px-6 py-12">
-
-        <div className="grid md:grid-cols-3 gap-10">
-
-          {/* Poster */}
-          <div>
-            <div className="relative h-[550px] rounded-2xl overflow-hidden border border-slate-800">
-              <Image
-                src={anime.images.jpg.large_image_url ?? anime.images.jpg.image_url}
-                alt={anime.title}
-                fill
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          {/* Detail */}
-          <div className="md:col-span-2">
-
-            <div className="flex items-center gap-3 mb-4">
-              <span className="bg-yellow-500 text-black px-3 py-1 rounded-full font-semibold">
-                ⭐ {anime.score}
-              </span>
-
-              <span className="bg-violet-600 px-3 py-1 rounded-full text-sm">
-                {anime.status}
-              </span>
-            </div>
-
-            <h1 className="text-5xl font-bold mb-4">
-              {anime.title}
-            </h1>
-
-            <p className="text-slate-400 mb-8">
-              {anime.title_japanese}
-            </p>
-
-            {/* Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-
-              <div className="bg-slate-900 p-4 rounded-xl">
-                <p className="text-slate-400 text-sm">Episodes</p>
-                <p className="font-semibold">
-                  {anime.episodes ?? "?"}
-                </p>
-              </div>
-
-              <div className="bg-slate-900 p-4 rounded-xl">
-                <p className="text-slate-400 text-sm">Rank</p>
-                <p className="font-semibold">
-                  #{anime.rank}
-                </p>
-              </div>
-
-              <div className="bg-slate-900 p-4 rounded-xl">
-                <p className="text-slate-400 text-sm">Popularity</p>
-                <p className="font-semibold">
-                  #{anime.popularity}
-                </p>
-              </div>
-
-              <div className="bg-slate-900 p-4 rounded-xl">
-                <p className="text-slate-400 text-sm">Year</p>
-                <p className="font-semibold">
-                  {anime.year ?? "-"}
-                </p>
-              </div>
-
-            </div>
-
-            {/* Genre */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold mb-3">
-                Genres
-              </h2>
-
-              <div className="flex flex-wrap gap-3">
-                {(anime.genres ?? []).map(
-                  (genre: {
-                    mal_id: number;
-                    name: string;
-                  }) => (
-                    <span
-                      key={genre.mal_id}
-                      className="bg-slate-800 px-4 py-2 rounded-full"
-                    >
-                      {genre.name}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-
-            {/* Synopsis */}
-            <div>
-              <h2 className="text-2xl font-bold mb-3">
-                Synopsis
-              </h2>
-
-              <p className="text-slate-300 leading-8">
-                {anime.synopsis}
-              </p>
-            </div>
-
-          </div>
-
-        </div>
+  if (!anime) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-20 text-center">
+        <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+          Anime tidak ditemukan
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
+          Data anime yang kamu cari tidak tersedia atau ID tidak valid.
+        </p>
+        <Link
+          href="/explore"
+          className="mt-6 inline-flex h-10 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+        >
+          Kembali ke Eksplorasi
+        </Link>
       </div>
-    </main>
-  );
+    );
+  }
+
+  return <AnimeDetailView anime={anime} />;
 }

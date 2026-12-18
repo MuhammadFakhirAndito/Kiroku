@@ -122,6 +122,24 @@ export type DiscoverResult = {
   pageInfo: DiscoverPageInfo;
 };
 
+export type AnimeCharacter = {
+  id: number;
+  name: string;
+  image: string;
+  role: string;
+  voiceActor?: {
+    id: number;
+    name: string;
+    image: string;
+    language: string;
+  } | null;
+};
+
+export type AnimeDetail = Anime & {
+  characters: AnimeCharacter[];
+  recommendations: Anime[];
+};
+
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
 
 type AniListMedia = {
@@ -611,4 +629,142 @@ export async function discoverAnime(
       total: data.Page.pageInfo.total ?? data.Page.media.length,
     },
   };
+}
+
+type AniListDetailMedia = AniListMedia & {
+  characters?: {
+    edges?: Array<{
+      role?: string | null;
+      node?: {
+        id: number;
+        name?: { full?: string | null } | null;
+        image?: { large?: string | null; medium?: string | null } | null;
+      } | null;
+      voiceActors?: Array<{
+        id: number;
+        name?: { full?: string | null } | null;
+        image?: { large?: string | null; medium?: string | null } | null;
+        languageV2?: string | null;
+      }> | null;
+    }> | null;
+  } | null;
+  recommendations?: {
+    nodes?: Array<{
+      mediaRecommendation?: AniListMedia | null;
+    }> | null;
+  } | null;
+};
+
+const DETAIL_MEDIA_FIELDS = `
+  ${MEDIA_FIELDS}
+  characters(page: 1, perPage: 12, sort: [ROLE, RELEVANCE, ID]) {
+    edges {
+      role
+      node {
+        id
+        name {
+          full
+        }
+        image {
+          large
+          medium
+        }
+      }
+      voiceActors(language: JAPANESE, sort: [RELEVANCE, ID]) {
+        id
+        name {
+          full
+        }
+        image {
+          large
+          medium
+        }
+        languageV2
+      }
+    }
+  }
+  recommendations(page: 1, perPage: 10, sort: [RATING_DESC]) {
+    nodes {
+      mediaRecommendation {
+        ${MEDIA_FIELDS}
+      }
+    }
+  }
+`;
+
+function mapAniListDetail(media: AniListDetailMedia): AnimeDetail {
+  const base = mapAniListToAnime(media);
+
+  const characters: AnimeCharacter[] = (media.characters?.edges ?? [])
+    .filter((edge) => Boolean(edge.node))
+    .map((edge) => {
+      const node = edge.node!;
+      const va = edge.voiceActors?.[0];
+      return {
+        id: node.id,
+        name: node.name?.full ?? "Unknown",
+        image: node.image?.large || node.image?.medium || "",
+        role: edge.role
+          ? edge.role.charAt(0) + edge.role.slice(1).toLowerCase()
+          : "Supporting",
+        voiceActor: va
+          ? {
+              id: va.id,
+              name: va.name?.full ?? "Unknown",
+              image: va.image?.large || va.image?.medium || "",
+              language: va.languageV2 ?? "Japanese",
+            }
+          : null,
+      };
+    });
+
+  const recommendations: Anime[] = (media.recommendations?.nodes ?? [])
+    .map((n) => n.mediaRecommendation)
+    .filter((m): m is AniListMedia => Boolean(m) && !m?.isAdult)
+    .map(mapAniListToAnime);
+
+  return {
+    ...base,
+    characters,
+    recommendations,
+  };
+}
+
+export async function getAnimeDetail(id: string): Promise<AnimeDetail | null> {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+
+  const query = `
+    query ($id: Int) {
+      Media(id: $id, type: ANIME) {
+        ${DETAIL_MEDIA_FIELDS}
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Media: AniListDetailMedia | null }>(
+    query,
+    { id: numericId },
+    3600
+  );
+
+  if (data?.Media) {
+    return mapAniListDetail(data.Media);
+  }
+
+  // Fallback for legacy MAL IDs
+  const malQuery = `
+    query ($idMal: Int) {
+      Media(idMal: $idMal, type: ANIME) {
+        ${DETAIL_MEDIA_FIELDS}
+      }
+    }
+  `;
+  const malData = await queryAniList<{ Media: AniListDetailMedia | null }>(
+    malQuery,
+    { idMal: numericId },
+    3600
+  );
+
+  return malData?.Media ? mapAniListDetail(malData.Media) : null;
 }
