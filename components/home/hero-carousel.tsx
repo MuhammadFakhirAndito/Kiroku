@@ -12,7 +12,7 @@ import {
   PlayFillIcon,
   StarFillIcon,
 } from "@/components/icons/kiroku-icons";
-import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { useWatchlist } from "@/components/providers/watchlist-provider";
 
 type HeroCarouselProps = {
   items: Anime[];
@@ -54,6 +54,7 @@ function shortDuration(duration?: string | null): string | null {
 
 export function HeroCarousel({ items }: HeroCarouselProps) {
   const { locale, t } = useLanguage();
+  const { getItem, setStatus, toggleFavorite } = useWatchlist();
   const slides = items.slice(0, 5);
   const total = slides.length;
 
@@ -61,7 +62,6 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
   const [exitingIndex, setExitingIndex] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [trailerAnime, setTrailerAnime] = useState<Anime | null>(null);
-  const [favVersion, setFavVersion] = useState(0);
 
   const dragStartX = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
@@ -142,14 +142,24 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
     }
   };
 
+  const toWatchInput = (anime: Anime) => ({
+    mal_id: anime.mal_id,
+    title: anime.title,
+    title_english: anime.title_english ?? null,
+    image: getPosterUrl(anime),
+    bannerImage: getBackdropUrl(anime),
+    score: anime.score ?? null,
+    episodes: anime.episodes ?? null,
+    year: anime.year ?? null,
+    type: anime.type ?? null,
+  });
+
   const handleToggleFav = (anime: Anime) => {
-    toggleFavorite({
-      mal_id: anime.mal_id,
-      title: anime.title,
-      image: getPosterUrl(anime),
-      score: anime.score ?? 0,
-    });
-    setFavVersion((v) => v + 1);
+    toggleFavorite(toWatchInput(anime));
+  };
+
+  const handleMarkWatching = (anime: Anime) => {
+    setStatus(toWatchInput(anime), "watching");
   };
 
   return (
@@ -202,10 +212,8 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
           const studioName = slide.studios?.[0]?.name;
           const durationLabel = shortDuration(slide.duration);
           const embedUrl = getYoutubeEmbedUrl(slide);
-          const slideIsFav =
-            favVersion >= 0 && typeof window !== "undefined"
-              ? isFavorite(slide.mal_id)
-              : false;
+          const tracked = getItem(slide.mal_id);
+          const slideIsFav = tracked?.isFavorite ?? false;
 
           // True overlapping stacked deck (pure GPU transform + opacity ONLY — zero filter repaint):
           let stackClasses =
@@ -357,13 +365,31 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2.5">
-                    <Link
-                      href={`/anime/${slide.mal_id}`}
-                      tabIndex={isCurrent ? 0 : -1}
-                      className="inline-flex h-[42px] cursor-pointer items-center rounded-full border border-white/20 bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
-                    >
-                      {t.home.viewDetails}
-                    </Link>
+                    {tracked?.status === "watching" ? (
+                      <Link
+                        href="/watchlist"
+                        tabIndex={isCurrent ? 0 : -1}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex h-[42px] cursor-pointer items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        <span>
+                          {t.status.watching} • {t.common.ep} {tracked.progress}
+                        </span>
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        tabIndex={isCurrent ? 0 : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleMarkWatching(slide);
+                        }}
+                        className="inline-flex h-[42px] cursor-pointer items-center rounded-full border border-white/20 bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/25"
+                      >
+                        {t.home.addToWatchlist}
+                      </button>
+                    )}
                     <button
                       type="button"
                       tabIndex={isCurrent ? 0 : -1}

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getAnimeById } from "@/services/anime";
+import { HistoryRecorder } from "@/components/anime/history-recorder";
 
 export default async function AnimeDetailPage({
   params,
@@ -12,6 +13,19 @@ export default async function AnimeDetailPage({
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
+      <HistoryRecorder
+        anime={{
+          mal_id: anime.mal_id,
+          title: anime.title,
+          title_english: anime.title_english ?? null,
+          image: anime.images.jpg.large_image_url ?? anime.images.jpg.image_url,
+          bannerImage: anime.bannerImage ?? null,
+          score: anime.score ?? null,
+          episodes: anime.episodes ?? null,
+          year: anime.year ?? null,
+          type: anime.type ?? null,
+        }}
+      />
       <div className="max-w-7xl mx-auto px-6 py-12">
 
         <div className="grid md:grid-cols-3 gap-10">
