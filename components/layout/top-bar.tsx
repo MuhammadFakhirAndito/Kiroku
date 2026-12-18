@@ -39,7 +39,7 @@ export function TopBar({ onOpenMobileDrawer }: TopBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 bg-[var(--bg-canvas)]/90 px-4 py-4 backdrop-blur-md lg:px-7 lg:py-5">
+    <header className="sticky top-0 z-40 flex items-center gap-3 bg-[var(--bg-canvas)]/95 px-4 py-4 backdrop-blur-md lg:px-7 lg:py-5">
       {/* Mobile Menu Trigger */}
       <button
         type="button"

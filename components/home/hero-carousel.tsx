@@ -196,7 +196,7 @@ export function HeroCarousel({ items }: HeroCarouselProps) {
         onPointerCancel={() => {
           dragStartX.current = null;
         }}
-        className="group/deck relative h-[350px] w-full overflow-x-clip overflow-y-visible select-none sm:h-[390px]"
+        className="group/deck relative isolate z-0 h-[350px] w-full overflow-x-clip overflow-y-visible select-none sm:h-[390px]"
       >
         {slides.map((slide, idx) => {
           const slot = (idx - activeIndex + total) % total;
