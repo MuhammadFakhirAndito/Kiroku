@@ -29,12 +29,10 @@ Full visual tokens, typography pairings (`Outfit` + `Work Sans` + `JetBrains Mon
 - **3D Stacked Hero Carousel & Trailer Modal:** GPU-accelerated overlapping stacked deck with HD widescreen AniList banners, drag/swipe gestures, hover-pausing autoplay, quick favorite toggle, and inline YouTube trailer playback.
 - **Instant Genre Filter Strip:** Scrollable genre pills (`Trending`, `Action`, `Adventure`, `Comedy`, `Drama`, `Fantasy`, `Mystery`, `Romance`, `Sci-Fi`, `Slice of Life`, `Supernatural`) backed by `/api/anime` with client-side caching and skeleton loaders.
 - **Clean 5-Column Portrait Grid:** Responsive `3:4` anime cards with quick-favorite actions, `tabular-nums` year & score metadata, and AniList GraphQL integration.
-
-### Roadmap (In Progress)
-- [ ] **Watchlist & Episode Progress Tracking** (`Watching`, `Completed`, `Plan to Watch`, `Dropped`, `- / +` episode stepper, live visual *Continue Watching* cards in sidebar, and Watch History)
-- [ ] **Advanced Explore & Filtering** (multi-filter by genre, season/year, airing status, format, sorting, and pagination)
-- [ ] **Rich Anime Detail Page** (embedded trailer, characters & voice actors, production metadata, and similar recommendations)
-- [ ] **Daily Airing Schedule (Mon–Sun), Character Explorer, & Surprise Me Randomizer**
+- **Watchlist, Episode Progress & History (`/watchlist`, `/history`):** Track `Watching`, `Completed`, `Plan to Watch`, and `Dropped` statuses with inline `− / +` episode steppers, live visual *Continue Watching* cards in the sidebar, automatic legacy favorites migration, and visit history.
+- **Advanced Explore & Filtering (`/explore`):** URL-driven multi-filter discovery by keyword, genre, season, release year, airing status, format (`TV/Movie/OVA/ONA`), sort order, active filter chips, and pagination.
+- **Rich Anime Detail Page (`/anime/[id]`):** Cinematic banner, inline Watchlist & episode stepper controls, click-to-play YouTube trailer embed, Characters & Japanese Voice Actors (Seiyuu) grid, production metadata, and similar recommendations.
+- **Daily Airing Schedule, Character Explorer & Surprise Me (`/schedule`, `/characters`, `/random`):** Mon–Sun weekly airing tabs converted to local time, searchable popular character directory, and instant random anime discovery.
 
 ---
 

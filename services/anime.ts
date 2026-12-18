@@ -140,6 +140,35 @@ export type AnimeDetail = Anime & {
   recommendations: Anime[];
 };
 
+export type AiringScheduleItem = {
+  id: number;
+  airingAt: number; // unix seconds
+  episode: number;
+  anime: Anime;
+};
+
+export type DirectoryCharacter = {
+  id: number;
+  name: string;
+  nativeName?: string | null;
+  image: string;
+  favourites: number;
+  primaryAnime?: {
+    id: number;
+    title: string;
+    title_english?: string | null;
+  } | null;
+};
+
+export type CharactersResult = {
+  items: DirectoryCharacter[];
+  pageInfo: {
+    currentPage: number;
+    lastPage: number;
+    hasNextPage: boolean;
+  };
+};
+
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
 
 type AniListMedia = {
@@ -767,4 +796,183 @@ export async function getAnimeDetail(id: string): Promise<AnimeDetail | null> {
   );
 
   return malData?.Media ? mapAniListDetail(malData.Media) : null;
+}
+
+export async function getWeeklyAiringSchedule(): Promise<AiringScheduleItem[]> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  // Window: past 1 day to next 6 days so all 7 weekdays are populated
+  const startSec = nowSec - 86400;
+  const endSec = nowSec + 6 * 86400;
+
+  const query = `
+    query ($start: Int, $end: Int) {
+      Page(page: 1, perPage: 50) {
+        airingSchedules(
+          airingAt_greater: $start
+          airingAt_lesser: $end
+          sort: [TIME]
+        ) {
+          id
+          airingAt
+          episode
+          media {
+            ${MEDIA_FIELDS}
+          }
+        }
+      }
+    }
+  `;
+
+  type ScheduleResp = {
+    Page: {
+      airingSchedules: Array<{
+        id: number;
+        airingAt: number;
+        episode: number;
+        media?: AniListMedia | null;
+      }>;
+    };
+  };
+
+  const data = await queryAniList<ScheduleResp>(
+    query,
+    { start: startSec, end: endSec },
+    900
+  );
+
+  return (data?.Page?.airingSchedules ?? [])
+    .filter((item) => Boolean(item.media) && !item.media?.isAdult)
+    .map((item) => ({
+      id: item.id,
+      airingAt: item.airingAt,
+      episode: item.episode,
+      anime: mapAniListToAnime(item.media!),
+    }));
+}
+
+export async function getDirectoryCharacters(
+  search?: string,
+  page = 1
+): Promise<CharactersResult> {
+  const safePage = Math.max(1, page);
+  const query = `
+    query ($page: Int, $search: String) {
+      Page(page: $page, perPage: 24) {
+        pageInfo {
+          currentPage
+          lastPage
+          hasNextPage
+        }
+        characters(search: $search, sort: [FAVOURITES_DESC]) {
+          id
+          name {
+            full
+            native
+          }
+          image {
+            large
+            medium
+          }
+          favourites
+          media(type: ANIME, sort: [POPULARITY_DESC], perPage: 1) {
+            nodes {
+              id
+              isAdult
+              title {
+                romaji
+                english
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  type CharResp = {
+    Page: {
+      pageInfo: {
+        currentPage: number;
+        lastPage: number;
+        hasNextPage: boolean;
+      };
+      characters: Array<{
+        id: number;
+        name?: { full?: string | null; native?: string | null } | null;
+        image?: { large?: string | null; medium?: string | null } | null;
+        favourites?: number | null;
+        media?: {
+          nodes?: Array<{
+            id: number;
+            isAdult?: boolean | null;
+            title?: { romaji?: string | null; english?: string | null } | null;
+          }> | null;
+        } | null;
+      }>;
+    };
+  };
+
+  const data = await queryAniList<CharResp>(
+    query,
+    { page: safePage, search: search?.trim() || undefined },
+    1800
+  );
+
+  if (!data?.Page) {
+    return {
+      items: [],
+      pageInfo: { currentPage: safePage, lastPage: 1, hasNextPage: false },
+    };
+  }
+
+  const items: DirectoryCharacter[] = data.Page.characters.map((c) => {
+    const media = c.media?.nodes?.find((m) => !m.isAdult);
+    return {
+      id: c.id,
+      name: c.name?.full ?? "Unknown",
+      nativeName: c.name?.native ?? null,
+      image: c.image?.large || c.image?.medium || "",
+      favourites: c.favourites ?? 0,
+      primaryAnime: media
+        ? {
+            id: media.id,
+            title: media.title?.romaji || media.title?.english || "Anime",
+            title_english: media.title?.english ?? null,
+          }
+        : null,
+    };
+  });
+
+  return {
+    items,
+    pageInfo: {
+      currentPage: data.Page.pageInfo.currentPage ?? safePage,
+      lastPage: Math.max(1, data.Page.pageInfo.lastPage ?? 1),
+      hasNextPage: Boolean(data.Page.pageInfo.hasNextPage),
+    },
+  };
+}
+
+export async function getRandomAnime(): Promise<Anime | null> {
+  const randomPage = Math.floor(Math.random() * 25) + 1;
+  const query = `
+    query ($page: Int) {
+      Page(page: $page, perPage: 10) {
+        media(type: ANIME, isAdult: false, sort: [SCORE_DESC, POPULARITY_DESC]) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{ Page: { media: AniListMedia[] } }>(
+    query,
+    { page: randomPage },
+    0
+  );
+
+  const list = data?.Page?.media ?? [];
+  if (list.length === 0) return null;
+  const picked = list[Math.floor(Math.random() * list.length)];
+  return mapAniListToAnime(picked);
 }

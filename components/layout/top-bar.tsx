@@ -107,7 +107,7 @@ export function TopBar({ onOpenMobileDrawer }: TopBarProps) {
         {/* Surprise Me */}
         <button
           type="button"
-          onClick={() => router.push("/trending")}
+          onClick={() => router.push("/random")}
           className="hidden xl:inline-flex h-[46px] cursor-pointer items-center gap-2 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-[12px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-muted)]"
         >
           <SparklesIcon size={13} className="text-[var(--accent)]" />

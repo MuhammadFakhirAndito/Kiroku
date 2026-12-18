@@ -34,12 +34,12 @@ export function SidebarContent({
   const primaryLinks = [
     { href: "/", label: t.nav.home, icon: HomePositionIcon },
     { href: "/watchlist", label: t.nav.watchlist, icon: HeartFillIcon },
-    { href: "/top-rated", label: t.nav.schedule, icon: CalendarFillIcon },
+    { href: "/schedule", label: t.nav.schedule, icon: CalendarFillIcon },
     { href: "/explore", label: t.nav.explore, icon: TrendingFireIcon },
   ];
 
   const secondaryLinks = [
-    { href: "/search", label: t.nav.characters, icon: SettingsFillIcon },
+    { href: "/characters", label: t.nav.characters, icon: SettingsFillIcon },
     { href: "/history", label: t.nav.history, icon: GroupChatFillIcon },
   ];
 
