@@ -35,7 +35,7 @@ export function SidebarContent({
     { href: "/", label: t.nav.home, icon: HomePositionIcon },
     { href: "/watchlist", label: t.nav.watchlist, icon: HeartFillIcon },
     { href: "/top-rated", label: t.nav.schedule, icon: CalendarFillIcon },
-    { href: "/trending", label: t.nav.explore, icon: TrendingFireIcon },
+    { href: "/explore", label: t.nav.explore, icon: TrendingFireIcon },
   ];
 
   const secondaryLinks = [

@@ -79,6 +79,49 @@ export const DASHBOARD_GENRES = [
   { id: 37, slug: "supernatural", name: "Supernatural" },
 ] as const;
 
+export const EXPLORE_GENRES = [
+  "Action",
+  "Adventure",
+  "Comedy",
+  "Drama",
+  "Fantasy",
+  "Horror",
+  "Mecha",
+  "Music",
+  "Mystery",
+  "Psychological",
+  "Romance",
+  "Sci-Fi",
+  "Slice of Life",
+  "Sports",
+  "Supernatural",
+  "Thriller",
+] as const;
+
+export type DiscoverFilters = {
+  q?: string;
+  genre?: string;
+  season?: string;
+  year?: number;
+  status?: string;
+  format?: string;
+  sort?: string;
+  page?: number;
+  perPage?: number;
+};
+
+export type DiscoverPageInfo = {
+  currentPage: number;
+  lastPage: number;
+  hasNextPage: boolean;
+  total: number;
+};
+
+export type DiscoverResult = {
+  items: Anime[];
+  pageInfo: DiscoverPageInfo;
+};
+
 const ANILIST_ENDPOINT = "https://graphql.anilist.co";
 
 type AniListMedia = {
@@ -449,4 +492,123 @@ export async function getAnimeById(id: string): Promise<Anime> {
   }
 
   throw new Error(`Anime not found for id: ${id}`);
+}
+
+const VALID_SEASONS = new Set(["WINTER", "SPRING", "SUMMER", "FALL"]);
+const VALID_STATUSES = new Set(["RELEASING", "FINISHED", "NOT_YET_RELEASED"]);
+const VALID_FORMATS = new Set(["TV", "MOVIE", "OVA", "ONA", "SPECIAL"]);
+const VALID_SORTS = new Set([
+  "TRENDING_DESC",
+  "POPULARITY_DESC",
+  "SCORE_DESC",
+  "START_DATE_DESC",
+  "FAVOURITES_DESC",
+]);
+
+export async function discoverAnime(
+  filters: DiscoverFilters = {}
+): Promise<DiscoverResult> {
+  const page = Math.max(1, filters.page ?? 1);
+  const perPage = Math.min(25, Math.max(1, filters.perPage ?? 20));
+  const search = filters.q?.trim() || undefined;
+  const genre = filters.genre?.trim() || undefined;
+  const seasonUpper = filters.season?.toUpperCase();
+  const season =
+    seasonUpper && VALID_SEASONS.has(seasonUpper) ? seasonUpper : undefined;
+  const seasonYear =
+    filters.year && filters.year >= 1960 && filters.year <= 2030
+      ? filters.year
+      : undefined;
+  const statusUpper = filters.status?.toUpperCase();
+  const status =
+    statusUpper && VALID_STATUSES.has(statusUpper) ? statusUpper : undefined;
+  const formatUpper = filters.format?.toUpperCase();
+  const format =
+    formatUpper && VALID_FORMATS.has(formatUpper) ? formatUpper : undefined;
+  const sortUpper = filters.sort?.toUpperCase();
+  const sort =
+    sortUpper && VALID_SORTS.has(sortUpper)
+      ? [sortUpper]
+      : search
+        ? ["SEARCH_MATCH", "POPULARITY_DESC"]
+        : ["TRENDING_DESC", "POPULARITY_DESC"];
+
+  const query = `
+    query (
+      $page: Int
+      $perPage: Int
+      $search: String
+      $genre: String
+      $season: MediaSeason
+      $seasonYear: Int
+      $status: MediaStatus
+      $format: MediaFormat
+      $sort: [MediaSort]
+    ) {
+      Page(page: $page, perPage: $perPage) {
+        pageInfo {
+          currentPage
+          lastPage
+          hasNextPage
+          total
+        }
+        media(
+          type: ANIME
+          isAdult: false
+          search: $search
+          genre: $genre
+          season: $season
+          seasonYear: $seasonYear
+          status: $status
+          format: $format
+          sort: $sort
+        ) {
+          ${MEDIA_FIELDS}
+        }
+      }
+    }
+  `;
+
+  const data = await queryAniList<{
+    Page: {
+      pageInfo: DiscoverPageInfo;
+      media: AniListMedia[];
+    };
+  }>(
+    query,
+    {
+      page,
+      perPage,
+      search,
+      genre,
+      season,
+      seasonYear,
+      status,
+      format,
+      sort,
+    },
+    600
+  );
+
+  if (!data?.Page) {
+    return {
+      items: [],
+      pageInfo: {
+        currentPage: page,
+        lastPage: 1,
+        hasNextPage: false,
+        total: 0,
+      },
+    };
+  }
+
+  return {
+    items: data.Page.media.map(mapAniListToAnime),
+    pageInfo: {
+      currentPage: data.Page.pageInfo.currentPage ?? page,
+      lastPage: Math.max(1, data.Page.pageInfo.lastPage ?? 1),
+      hasNextPage: Boolean(data.Page.pageInfo.hasNextPage),
+      total: data.Page.pageInfo.total ?? data.Page.media.length,
+    },
+  };
 }

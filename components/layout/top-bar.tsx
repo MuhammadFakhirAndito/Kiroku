@@ -26,16 +26,12 @@ export function TopBar({ onOpenMobileDrawer }: TopBarProps) {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const params = new URLSearchParams();
     const trimmed = query.trim();
-    if (!trimmed) {
-      router.push("/search");
-      return;
-    }
-    const params = new URLSearchParams({ q: trimmed });
-    if (format !== "all") {
-      params.set("type", format);
-    }
-    router.push(`/search?${params.toString()}`);
+    if (trimmed) params.set("q", trimmed);
+    if (format !== "all") params.set("format", format.toUpperCase());
+    const qs = params.toString();
+    router.push(qs ? `/explore?${qs}` : "/explore");
   };
 
   return (
@@ -91,7 +87,13 @@ export function TopBar({ onOpenMobileDrawer }: TopBarProps) {
         />
         <button
           type="button"
-          onClick={() => router.push("/search")}
+          onClick={() => {
+            const params = new URLSearchParams();
+            if (query.trim()) params.set("q", query.trim());
+            if (format !== "all") params.set("format", format.toUpperCase());
+            const qs = params.toString();
+            router.push(qs ? `/explore?${qs}` : "/explore");
+          }}
           title={t.topBar.filterTooltip}
           aria-label={t.topBar.filterTooltip}
           className="flex h-9 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
