@@ -4,15 +4,43 @@ export type IconProps = React.SVGProps<SVGSVGElement> & {
   size?: number;
 };
 
+export function KirokuMark({ size = 38, className = "" }: IconProps) {
+  const clipId = React.useId();
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <rect width="64" height="64" rx="16" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect width="64" height="64" rx="16" fill="var(--accent)" />
+        <circle cx="32" cy="14" r="5.5" fill="#F9F8FF" />
+        <path
+          d="M10 23.5Q32 28.5 54 23.5L51 30.2Q32 33.4 13 30.2Z"
+          fill="#0E1518"
+        />
+        <rect x="29.7" y="29" width="4.6" height="7" fill="#0E1518" />
+        <rect x="16.5" y="34.8" width="31" height="4.4" rx="1" fill="#0E1518" />
+        <path d="M22.2 30.5H27.4L25.8 64H19.4Z" fill="#0E1518" />
+        <path d="M36.6 30.5H41.8L44.6 64H38.2Z" fill="#0E1518" />
+      </g>
+    </svg>
+  );
+}
+
 export function KirokuLogo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 select-none ${className}`}>
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--accent)] text-white font-bold text-base tracking-tight shadow-xs"
-        aria-hidden="true"
-      >
-        記
-      </span>
+      <KirokuMark size={38} />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[21px] font-bold tracking-[-0.03em] text-[var(--text-primary)]">
           kiroku
