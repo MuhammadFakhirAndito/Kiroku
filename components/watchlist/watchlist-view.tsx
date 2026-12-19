@@ -83,8 +83,8 @@ export function WatchlistView({ initialTab = "all" }: WatchlistViewProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header + Stats Strip */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      {/* Header + Inline Editorial Metric Strip (no SaaS KPI boxes) */}
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 lg:flex-row lg:items-end">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {t.watchlist.title}
@@ -94,30 +94,32 @@ export function WatchlistView({ initialTab = "all" }: WatchlistViewProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 sm:flex">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium text-[var(--text-muted)]">
-              {t.watchlist.totalTracked}
-            </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-mono text-base font-bold tabular-nums text-[var(--text-primary)]">
               {stats.total}
-            </p>
+            </span>
+            <span>{t.watchlist.totalTracked}</span>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium text-[var(--text-muted)]">
-              {t.status.watching}
-            </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--accent)]">
+          <span
+            className="h-3.5 w-px bg-[var(--border-subtle)]"
+            aria-hidden="true"
+          />
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-mono text-base font-bold tabular-nums text-[var(--accent)]">
               {stats.watching}
-            </p>
+            </span>
+            <span>{t.status.watching}</span>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <p className="text-[11px] font-medium text-[var(--text-muted)]">
-              {t.watchlist.episodesWatched}
-            </p>
-            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+          <span
+            className="h-3.5 w-px bg-[var(--border-subtle)]"
+            aria-hidden="true"
+          />
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-mono text-base font-bold tabular-nums text-[var(--text-primary)]">
               {stats.totalEpisodes}
-            </p>
+            </span>
+            <span>{t.watchlist.episodesWatched}</span>
           </div>
         </div>
       </div>
