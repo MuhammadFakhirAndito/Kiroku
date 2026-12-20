@@ -18,7 +18,7 @@
 - **Bilingual Support (`ID / EN`):** Instant language switching between Bahasa Indonesia and English with persistent `localStorage` preferences.
 - **Custom Iconography:** Crisp SVG icon system adapted from `thesvg.org`, automatically inheriting theme tokens.
 
-Full visual tokens, typography pairings (`Outfit` + `Work Sans` + `JetBrains Mono`), and component specifications are documented in [`docs/design.md`](./docs/design.md).
+Full visual tokens, typography pairings (`Outfit` + `Plus Jakarta Sans` with `tabular-nums`), and component specifications are documented in [`docs/design.md`](./docs/design.md).
 
 ---
 
@@ -43,7 +43,7 @@ Full visual tokens, typography pairings (`Outfit` + `Work Sans` + `JetBrains Mon
 | **Framework** | Next.js 16 (App Router, Server Components, Turbopack) |
 | **UI & Styling** | React 19, Tailwind CSS v4, CSS Custom Properties |
 | **Language** | TypeScript 5 |
-| **Typography** | `Outfit`, `Work Sans`, `JetBrains Mono` via `next/font/google` |
+| **Typography** | `Outfit` & `Plus Jakarta Sans` (`tabular-nums`) via `next/font/google` |
 | **Data Source** | AniList GraphQL API v2 (`https://graphql.anilist.co`) |
 | **Persistence** | Client `localStorage` via React 19 `useSyncExternalStore` |
 

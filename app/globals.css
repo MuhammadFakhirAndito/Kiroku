@@ -2,8 +2,8 @@
 
 @theme inline {
   --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Light Mode — Editorial Off-White */
@@ -79,6 +79,10 @@ h3,
 h4,
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Subtle custom scrollbar */

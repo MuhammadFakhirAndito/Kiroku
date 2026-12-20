@@ -81,8 +81,7 @@ Loaded via `next/font/google` in `app/layout.tsx` with zero FOUT/FOIT:
 | Role | Font Family | Weights | Usage |
 | :--- | :--- | :--- | :--- |
 | **Display / Headings** | `Outfit` (`--font-outfit`) | `500, 600, 700, 800` | Brand wordmark, Hero title, section headings, card titles |
-| **Body / UI** | `Work Sans` (`--font-work-sans`) | `400, 500, 600` | Navigation, synopses, filters, buttons, labels |
-| **Mono / Metadata** | `JetBrains Mono` (`--font-mono`) | `400, 500, 600` | Scores (`8.92`), episode progress (`EP 08/12`), schedule times, ranks (`#01`) |
+| **Body / UI & Metadata** | `Plus Jakarta Sans` (`--font-plus-jakarta-sans`) | `400, 500, 600, 700` | Navigation, synopses, filters, buttons, scores (`8.92`), episode progress (`EP 08/12`), and schedules (`tabular-nums`) |
 
 ### Type Scale & Rules
 - **Hero Title:** `text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08]` (use `text-balance`).
