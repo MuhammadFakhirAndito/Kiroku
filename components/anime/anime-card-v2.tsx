@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Anime } from "@/services/anime";
@@ -19,6 +19,7 @@ type AnimeCardV2Props = {
 export function AnimeCardV2({ anime }: AnimeCardV2Props) {
   const { locale, t } = useLanguage();
   const { getItem, toggleFavorite } = useWatchlist();
+  const [imgError, setImgError] = useState(false);
 
   const poster =
     anime.images.webp?.large_image_url ||
@@ -59,13 +60,25 @@ export function AnimeCardV2({ anime }: AnimeCardV2Props) {
     >
       {/* Portrait Poster */}
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <Image
-          src={poster}
-          alt={displayTitle}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
-        />
+        {!imgError && poster ? (
+          <Image
+            src={poster}
+            alt={displayTitle}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+            onError={() => setImgError(true)}
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--bg-surface-muted)] p-4 text-center">
+            <span className="font-display text-3xl font-bold text-[var(--text-muted)]/40">
+              記
+            </span>
+            <span className="mt-2 line-clamp-3 text-xs font-medium text-[var(--text-muted)]">
+              {displayTitle}
+            </span>
+          </div>
+        )}
 
         {/* Subtle bottom scrim on hover */}
         <div
