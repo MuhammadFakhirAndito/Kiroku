@@ -41,13 +41,8 @@ export function KirokuLogo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-3 select-none ${className}`}>
       <KirokuMark size={38} />
-      <span className="flex flex-col leading-none">
-        <span className="font-display text-[21px] font-bold tracking-[-0.03em] text-[var(--text-primary)]">
-          kiroku
-        </span>
-        <span className="mt-0.5 text-[10px] font-medium tracking-[0.12em] uppercase text-[var(--text-muted)]">
-          ANIME ARCHIVE
-        </span>
+      <span className="font-display text-[22px] font-bold leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+        kiroku
       </span>
     </span>
   );
