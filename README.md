@@ -16,7 +16,7 @@
 
 - **Dual Theme System:** **Deep Slate Cinema** (`#0E1518` / `#141D21` / `#959CA3` / `#F9F8FF`) for Dark Mode and **Editorial Off-White** (`#F3F4F6` / `#FFFFFF` / `#111318`) for Light Mode, accented by **Hanko Crimson** (`#D91E36` / `#E11D48`).
 - **Bilingual Support (`ID / EN`):** Instant language switching between Bahasa Indonesia and English with persistent `localStorage` preferences.
-- **Custom Iconography:** Crisp SVG icon system adapted from `thesvg.org`, automatically inheriting theme tokens.
+- **Custom Brand & Iconography:** Custom **Torii Hanko Seal** vector logo & SVG favicon paired with a crisp SVG icon system adapted from `thesvg.org`, automatically inheriting theme tokens.
 
 Full visual tokens, typography pairings (`Outfit` + `Plus Jakarta Sans` with `tabular-nums`), and component specifications are documented in [`docs/design.md`](./docs/design.md).
 
@@ -24,9 +24,8 @@ Full visual tokens, typography pairings (`Outfit` + `Plus Jakarta Sans` with `ta
 
 ## Features
 
-### Implemented
-- **V2 Interactive Dashboard Shell:** Docked left sidebar with navigation & *Continue Watching* slot, mobile slide-over drawer, and full-width top utility bar (format selector, search bar with inline filter trigger, *Surprise Me*, `ID | EN` switcher, and `Dark / Light` toggle).
-- **3D Stacked Hero Carousel & Trailer Modal:** GPU-accelerated overlapping stacked deck with HD widescreen AniList banners, drag/swipe gestures, hover-pausing autoplay, quick favorite toggle, and inline YouTube trailer playback.
+- **V2 Interactive Dashboard Shell:** Docked left sidebar with navigation & *Continue Watching* cards, mobile slide-over drawer, and full-width top utility bar (format selector, search bar with inline filter trigger, *Surprise Me*, `ID | EN` switcher, and `Dark / Light` toggle).
+- **3D Symmetric Coverflow Hero Carousel & Trailer Modal:** Pure GPU-accelerated 3D perspective coverflow with HD widescreen AniList banners, drag/swipe gestures, hover-pausing autoplay, quick Watchlist/Favorite actions, and inline YouTube trailer playback.
 - **Instant Genre Filter Strip:** Scrollable genre pills (`Trending`, `Action`, `Adventure`, `Comedy`, `Drama`, `Fantasy`, `Mystery`, `Romance`, `Sci-Fi`, `Slice of Life`, `Supernatural`) backed by `/api/anime` with client-side caching and skeleton loaders.
 - **Clean 5-Column Portrait Grid:** Responsive `3:4` anime cards with quick-favorite actions, `tabular-nums` year & score metadata, and AniList GraphQL integration.
 - **Watchlist, Episode Progress & History (`/watchlist`, `/history`):** Track `Watching`, `Completed`, `Plan to Watch`, and `Dropped` statuses with inline `− / +` episode steppers, live visual *Continue Watching* cards in the sidebar, automatic legacy favorites migration, and visit history.
@@ -54,27 +53,38 @@ Full visual tokens, typography pairings (`Outfit` + `Plus Jakarta Sans` with `ta
 ```text
 ├── app/
 │   ├── api/anime/          # Server route handler for interactive genre & catalog queries
-│   ├── anime/[id]/         # Anime detail page
-│   ├── favorites/          # Saved favorites / watchlist page
-│   ├── search/             # Search results page
-│   ├── top-rated/          # Top-rated anime catalog
-│   ├── trending/           # Currently trending anime catalog
+│   ├── anime/[id]/         # Rich anime detail page (trailer, characters, VAs, recommendations)
+│   ├── characters/         # Searchable character directory & pagination
+│   ├── explore/            # Advanced multi-filter discovery (genre, season, year, status, sort)
+│   ├── favorites/          # Watchlist filtered to Favorites
+│   ├── history/            # Recently viewed anime history
+│   ├── random/             # Surprise Me random anime redirector
+│   ├── schedule/           # Daily airing schedule (Mon–Sun in local time)
+│   ├── search/             # Redirects search queries seamlessly to /explore
+│   ├── watchlist/          # Watchlist & episode progress tracker
+│   ├── icon.svg            # Custom Torii Hanko Seal SVG favicon
 │   ├── globals.css         # Dual-theme V2 CSS tokens & Tailwind v4 theme
-│   ├── layout.tsx          # Root layout, Google Fonts, anti-FOUC theme script
+│   ├── layout.tsx          # Root layout, Outfit & Plus Jakarta Sans fonts, anti-FOUC script
 │   └── page.tsx            # Interactive V2 Home Dashboard
 ├── components/
-│   ├── anime/              # V2 portrait anime cards
-│   ├── home/               # 3D Stacked Hero Carousel & Interactive Genre Strip
-│   ├── icons/              # Custom SVG icon system (thesvg.org)
-│   ├── layout/             # AppShell, Docked Sidebar, Mobile Drawer, TopBar
-│   └── providers/          # Theme & Bilingual (ID/EN) contexts
+│   ├── anime/              # V2 portrait card, rich detail view & auto history recorder
+│   ├── characters/         # Character explorer client grid & pagination
+│   ├── explore/            # Multi-filter control bar, active chips & pagination
+│   ├── home/               # 3D Coverflow Hero Carousel & Interactive Genre Strip
+│   ├── icons/              # Kiroku Torii logo & custom SVG icon set (thesvg.org)
+│   ├── layout/             # AppShell, Docked Sidebar, Mobile Drawer & TopBar
+│   ├── providers/          # Theme, Bilingual (ID/EN) & Watchlist/History hooks
+│   ├── schedule/           # Weekly Mon–Sun airing schedule view
+│   └── watchlist/          # Watchlist tabs, status selector & episode steppers
 ├── docs/
 │   └── design.md           # Kiroku V2 Design System & UI/UX Specification
 ├── lib/
-│   ├── favorites.ts        # Local favorites storage helpers
-│   └── i18n.ts             # Bilingual ID/EN translation dictionary
-└── services/
-    └── anime.ts            # AniList GraphQL client & typed mappers
+│   ├── i18n.ts             # Bilingual ID/EN translation dictionary
+│   └── watchlist.ts        # Watchlist & History localStorage store + legacy migration
+├── services/
+│   └── anime.ts            # AniList GraphQL client, mappers & typed queries
+└── types/
+    └── watchlist.ts        # Watchlist & History TypeScript models
 ```
 
 ---
