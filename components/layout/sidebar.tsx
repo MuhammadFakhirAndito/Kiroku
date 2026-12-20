@@ -137,20 +137,17 @@ export function SidebarContent({
 
       {/* Visual Continue Watching Section */}
       <div className="mt-8 flex flex-col gap-3.5">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-center px-1">
           <Link
             href="/watchlist"
             onClick={onNavigate}
             className="flex items-center gap-2.5 text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
           >
-            <MonitorPlayIcon size={19} className="text-[var(--text-secondary)]" />
-            <span className="font-display text-[14px] font-semibold">
+            <MonitorPlayIcon size={19} className="shrink-0 text-[var(--text-secondary)]" />
+            <span className="whitespace-nowrap font-display text-[14px] font-semibold">
               {t.nav.continueWatching}
             </span>
           </Link>
-          <span className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent)] tabular-nums">
-            {watchingItems.length} {t.nav.activeCount}
-          </span>
         </div>
 
         {watchingItems.length === 0 ? (
